@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>My Goal Tracker</title>
+  <style>
+    body { 
+      font-family: Arial, sans-serif; 
+      background: url('high-resolution-image-complex-electronic-circuit-board_1045156-32238.jpg') no-repeat center center fixed; 
+      background-size: cover; 
+      text-align: center; 
+      color: #fff;
+    }
+    h1 { color: #f1c40f; text-shadow: 2px 2px #000; }
+    .box { background: rgba(0,0,0,0.8); padding: 20px; margin: 20px auto; width: 520px; border-radius: 12px; box-shadow: 0 0 20px #000; }
+    input, button, select { margin: 5px; padding: 8px; border-radius: 5px; }
+    #log { margin-top: 15px; text-align: left; max-height: 200px; overflow-y: auto; }
+    .entry { border-bottom: 1px solid #555; padding: 5px; }
+    .photo-row { display: flex; justify-content: space-around; margin-top: 10px; }
+    .photo-col { text-align: center; }
+    .goal-photo { width: 90%; border-radius: 8px; box-shadow: 0 0 10px #000; }
+    .caption { margin-top: 5px; font-weight: bold; color: #f1c40f; }
+    .motivation { font-style: italic; color: #2ecc71; margin-top: 10px; font-weight: bold; }
+    .progress-bar { height: 20px; background: #444; border-radius: 10px; margin: 10px 0; }
+    .progress-fill { height: 100%; background: #27ae60; border-radius: 10px; width: 0%; transition: width 0.5s; }
+    button { background: #27ae60; color: #fff; border: none; cursor: pointer; }
+    button:hover { background: #2ecc71; }
+  </style>
+</head>
+<body>
+  <h1>💰 My Money & Goal Tracker — R.Daniel</h1>
+  <div class="box">
+    <p><b>Balance:</b> <span id="balance">0</span> ₹</p>
+    <p><b>Goal:</b> Buy Monitor + Keyboard (₹4000)</p>
+
+    <!-- Monitor + Keyboard Photos side by side with captions -->
+    <div class="photo-row">
+      <div class="photo-col">
+        <img src="monitor_PNG101653.png" alt="Monitor" class="goal-photo">
+        <div class="caption">Monitor</div>
+      </div>
+      <div class="photo-col">
+        <img src="pngtree-keyboard-rgb-gaming-white-small-bluetooth-png-vektor-transparent-background-png-image_8385127.png" alt="Keyboard" class="goal-photo">
+        <div class="caption">Keyboard</div>
+      </div>
+    </div>
+    
+    <!-- Input Fields -->
+    <input type="number" id="amount" placeholder="Enter amount">
+    <select id="type">
+      <option value="add">Add (Income)</option>
+      <option value="spend">Spend (Expense)</option>
+    </select><br>
+    <input type="text" id="note" placeholder="Who gave / What spent for">
+    <button onclick="updateBalance()">Save Entry</button>
+    <button onclick="resetTracker()">Reset Tracker</button>
+
+    <!-- Progress + Motivation -->
+    <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
+    <div id="progress"></div>
+    <div class="motivation" id="motivation"></div>
+    <div id="log"></div>
+  </div>
+
+  <script>
+    let balance = parseInt(localStorage.getItem("balance")) || 0;
+    const goal = 4000;
+    const monthlySave = 400;
+
+    // Ask for notification permission when page loads
+    if ("Notification" in window) {
+      if (Notification.permission !== "granted") {
+        Notification.requestPermission();
+      }
+    }
+
+    function showAppNotification(message) {
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification("Money Tracker — R.Daniel", {
+          body: message,
+          icon: "monitor_PNG101653.png" // you can use any image as icon
+        });
+      }
+    }
+
+    // Load saved log
+    document.getElementById("balance").innerText = balance;
+    document.getElementById("log").innerHTML = localStorage.getItem("log") || "";
+    updateProgress();
+
+    function updateBalance() {
+      const amount = parseInt(document.getElementById('amount').value);
+      const type = document.getElementById('type').value;
+      const note = document.getElementById('note').value;
+      if (!amount) return;
+
+      if (type === "add") {
+        balance += amount;
+        showAppNotification(`+ ₹${amount} added! Balance: ₹${balance}`);
+      } else {
+        balance -= amount;
+        showAppNotification(`- ₹${amount} spent! Balance: ₹${balance}`);
+      }
+
+      document.getElementById('balance').innerText = balance;
+
+      const log = document.getElementById('log');
+      const entry = document.createElement('div');
+      entry.className = "entry";
+      entry.innerText = (type === "add" ? "+ " : "- ") + amount + " ₹ | Balance: " + balance + " ₹ | Note: " + note;
+      log.appendChild(entry);
+
+      localStorage.setItem("balance", balance);
+      localStorage.setItem("log", log.innerHTML);
+
+      updateProgress();
+      document.getElementById('amount').value = "";
+      document.getElementById('note').value = "";
+    }
+
+    function updateProgress() {
+      const left = goal - balance;
+      const monthsLeft = Math.ceil(left / monthlySave);
+      const daysLeft = monthsLeft * 30;
+
+      let msg = "";
+      if (balance >= goal) {
+        msg = "🎉 R.Daniel, you did it! Time to buy your monitor + keyboard!";
+      } else {
+        msg = `You need ₹${left} more. That’s about ${monthsLeft} months (${daysLeft} days) left if you save ₹400/month.`;
+      }
+
+      document.getElementById('progress').innerText = msg;
+      document.getElementById('motivation').innerText = getMotivation();
+
+      const percent = Math.min((balance / goal) * 100, 100);
+      document.getElementById('progress-fill').style.width = percent + "%";
+    }
+
+    function getMotivation() {
+      const quotes = [
+        "R.Daniel, you can do this 💪",
+        "Keep going, every rupee counts! 💪",
+        "Small steps lead to big goals 🚀",
+        "R.Daniel, your monitor + keyboard are waiting 🎯",
+        "Discipline today = rewards tomorrow 🌟",
+        "Stay strong R.Daniel, you’re closer than you think 🔑",
+        "Don’t give up — success is near! 🔥",
+        "Every day you save, you’re closer to victory 🏆",
+        "Your future setup is waiting — don’t stop now ⚡",
+        "Sacrifice now, enjoy later 🎶",
+        "Consistency beats everything — keep saving 📈",
+        "One step at a time, R.Daniel, you’ll get there 🛠️",
+        "Your hard work will pay off soon 💻",
+        "Stay focused, your goal is in sight 👀",
+        "Patience builds dreams — keep saving 🌈",
+        "You’re building your future setup piece by piece 🔧",
+        "Success is built daily, not instantly ⏳",
+        "R.Daniel, your dream desk is waiting — keep pushing 🖥️⌨️",
+        "Every entry is progress, don’t stop 🔥",
+        "Money saved today = freedom tomorrow 💡",
+        "Discipline is the bridge between goals and success 🌉",
+        "Your effort today creates comfort tomorrow 🛋️",
+        "Save smart, spend wise, achieve goals 🎯",
+        "Your dedication is your superpower ⚡"
+      ];
+      return quotes[Math.floor(Math.random() * quotes.length)];
+    }
+
+    function resetTracker() {
+      balance = 0;
+      document.getElementById("balance").innerText = balance;
+      document.getElementById("log").innerHTML = "";
+      localStorage.removeItem("balance");
+      localStorage.removeItem("log");
+      updateProgress();
+    }
+  </script>
+</body>
+</html>
